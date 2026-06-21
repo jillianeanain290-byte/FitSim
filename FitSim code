@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitSim | Move More. Feed. Customize. Grow.</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    // Duolingo-style green palette
+                    colors: {
+                        primary: '#58CC02',    // Main bright green
+                        primaryDark: '#46A302',
+                        primaryLight: '#E5FFCC',
+                        secondary: '#FFC800',  // Accent yellow
+                        accent: '#FF9600',
+                        dark: '#1B1B1B',
+                        light: '#F8FFF2',
+                        graySoft: '#F0F7EB',
+                        textMain: '#3C3C3C',
+                    },
+                    fontFamily: {
+                        sans: ['Nunito', 'Arial', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto { content-visibility: auto; }
+            .text-shadow-sm { text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+            .card-hover { transition: all 0.25s ease; }
+            .card-hover:hover { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(88, 204, 2, 0.15); }
+            .btn-option { transition: all 0.2s ease; border-width: 2px; }
+            .btn-option.active { background-color: #58CC02; color: white; border-color: #58CC02; }
+            .feed-animate { animation: bounce 0.6s ease; }
+            @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+            .bg-pattern { background-image: radial-gradient(#58CC0220 1px, transparent 1px); background-size: 20px 20px; }
+        }
+    </style>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+</head>
+<body class="bg-light text-textMain font-sans bg-pattern">
+
+    <!-- Navigation Bar -->
+    <nav class="bg-white shadow-md fixed w-full z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl text-primary"><i class="fa fa-paw"></i></span>
+                <h1 class="text-xl md:text-2xl font-bold text-dark">FitSim</h1>
+            </div>
+            <div class="hidden md:flex gap-6 font-medium">
+                <a href="#home" class="hover:text-primary transition">Home</a>
+                <a href="#customize" class="hover:text-primary transition">Customize</a>
+                <a href="#feeder" class="hover:text-primary transition">Feed</a>
+                <a href="#tracker" class="hover:text-primary transition">Activity</a>
+                <a href="#upload" class="hover:text-primary transition">Upload</a>
+                <a href="#download" class="bg-primary hover:bg-primaryDark text-white px-5 py-2 rounded-lg transition shadow">Download</a>
+            </div>
+            <button class="md:hidden text-2xl text-dark">☰</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="pt-32 pb-20 px-4">
+        <div class="container mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
+            <div class="w-full md:w-1/2 text-center md:text-left">
+                <h2 class="text-4xl md:text-5xl font-bold text-dark leading-tight text-shadow-sm">
+                    Fitness Made Fun 🐾
+                </h2>
+                <p class="mt-5 text-lg md:text-xl text-textMain/80">
+                    Track your steps, earn points, feed your buddy, customize its look, and even share your own photos!
+                </p>
+                <p class="mt-3 text-lg font-medium text-primary">
+                    Move More • Earn More • Grow Together
+                </p>
+                <div class="mt-8 flex flex-wrap gap-4 justify-center md:justify-start">
+                    <a href="#feeder" class="bg-secondary hover:bg-accent text-dark font-semibold px-8 py-3 rounded-xl shadow-lg transition">
+                        Feed Your Buddy
+                    </a>
+                    <a href="#upload" class="bg-white hover:bg-gray-50 text-dark font-semibold px-8 py-3 rounded-xl shadow transition border-2 border-primary/20">
+                        Upload Photo
+                    </a>
+                </div>
+            </div>
+            <div class="w-full md:w-1/2">
+                <div class="bg-white p-5 rounded-3xl shadow-xl border-4 border-primary/30">
+                    <div class="aspect-[9/16] bg-gradient-to-b from-primaryLight to-primary/10 rounded-2xl flex flex-col items-center justify-center p-6 relative overflow-hidden">
+                        <span id="main-pet" class="text-8xl transition-all duration-300 ease-in-out">🐶</span>
+                        <h3 class="mt-4 text-xl font-bold text-dark">My Buddy</h3>
+                        <div class="w-full bg-gray-200 h-4 rounded-full mt-4">
+                            <div id="hunger-bar" class="bg-primary h-4 rounded-full w-4/5 transition-all duration-500"></div>
+                        </div>
+                        <div class="w-full flex justify-between items-center mt-2 text-sm font-medium">
+                            <span>Hunger: <span id="hunger-text">80%</span></span>
+                            <span>Points: <span id="points-display">1450</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 📤 Photo Upload Section -->
+    <section id="upload" class="py-20 px-4 bg-white">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-dark"><i class="fa fa-camera mr-2"></i>Upload Your Photos</h2>
+            <p class="mt-4 max-w-2xl mx-auto text-lg text-textMain/80">
+                Share your meals, workouts, or even use images as custom backgrounds for your buddy!
+            </p>
+
+            <div class="mt-12 max-w-3xl mx-auto bg-graySoft rounded-3xl shadow-lg p-8">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <!-- Upload Area -->
+                    <div class="w-full md:w-1/2 border-3 border-dashed border-primary/50 rounded-2xl p-8 bg-primaryLight/30 hover:bg-primaryLight/60 transition cursor-pointer" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleImageUpload()">
+                        <div id="uploadPlaceholder" class="flex flex-col items-center">
+                            <i class="fa fa-cloud-upload text-5xl text-primary mb-4"></i>
+                            <h4 class="text-xl font-semibold">Click to Upload</h4>
+                            <p class="text-sm text-gray-600 mt-2">Supports JPG, PNG, GIF</p>
+                            <p class="text-xs text-gray-500 mt-1">Max size: 5MB</p>
+                        </div>
+                        <img id="uploadedImage" src="" alt="Uploaded photo" class="w-full h-auto rounded-xl shadow-md hidden">
+                    </div>
+
+                    <!-- Upload Actions -->
+                    <div class="w-full md:w-1/2 text-left">
+                        <h3 class="text-2xl font-bold text-dark mb-4">What can you do?</h3>
+                        <ul class="space-y-3 text-lg">
+                            <li class="flex items-center gap-3"><i class="fa fa-check-circle text-primary"></i> Log meals using photos</li>
+                            <li class="flex items-center gap-3"><i class="fa fa-check-circle text-primary"></i> Set as custom background</li>
+                            <li class="flex items-center gap-3"><i class="fa fa-check-circle text-primary"></i> Share progress to friends</li>
+                            <li class="flex items-center gap-3"><i class="fa fa-check-circle text-primary"></i> Earn bonus points for activity photos</li>
+                        </ul>
+                        <button onclick="applyAsBackground()" class="mt-6 w-full bg-primary hover:bg-primaryDark text-white font-semibold py-3 rounded-xl shadow-md transition">
+                            Use as Background
+                        </button>
+                        <button onclick="clearImage()" class="mt-3 w-full bg-gray-200 hover:bg-gray-300 text-dark font-medium py-2 rounded-lg transition">
+                            Clear Image
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🍽️ Feeder System -->
+    <section id="feeder" class="py-20 px-4 bg-gradient-to-br from-primaryLight to-primary/10">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-dark"><i class="fa fa-cutlery mr-2"></i>Feed Your Buddy</h2>
+            <p class="mt-4 max-w-2xl mx-auto text-lg text-textMain/80">
+                Spend points earned from exercise to keep your buddy full and happy!
+            </p>
+
+            <div class="mt-12 bg-white rounded-3xl shadow-xl p-8 max-w-4xl mx-auto">
+                <div class="flex flex-col md:flex-row gap-10 items-center">
+                    <!-- Pet Preview -->
+                    <div class="w-full md:w-1/3 bg-gradient-to-b from-primaryLight to-primary/10 rounded-2xl p-8 shadow-inner">
+                        <span id="feed-pet" class="text-9xl transition-all duration-300 ease-in-out">🐶</span>
+                        <h4 class="mt-6 text-xl font-bold">Hunger Level</h4>
+                        <div class="w-full bg-gray-200 h-5 rounded-full mt-4">
+                            <div id="feed-hunger-bar" class="bg-primary h-5 rounded-full w-4/5 transition-all duration-500"></div>
+                        </div>
+                        <p class="mt-2 text-lg font-medium"><span id="feed-hunger-text">80%</span></p>
+                        <p id="feed-message" class="mt-3 text-base font-medium text-primaryDark">Ready to eat! 😋</p>
+                    </div>
+
+                    <!-- Food Options -->
+                    <div class="w-full md:w-2/3 text-left">
+                        <h3 class="text-2xl font-bold text-dark mb-6">Available Foods</h3>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <button onclick="feedPet('basic')" class="bg-white border-2 border-gray-200 hover:border-primary rounded-xl p-4 text-left card-hover">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-3xl">🍞</span>
+                                    <div>
+                                        <h5 class="font-semibold">Basic Meal</h5>
+                                        <p class="text-sm text-gray-600">+15% Hunger • Cost: 20 Points</p>
+                                    </div>
+                                </div>
+                            </button>
+                            <button onclick="feedPet('premium')" class="bg-white border-2 border-gray-200 hover:border-primary rounded-xl p-4 text-left card-hover">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-3xl">🥩</span>
+                                    <div>
+                                        <h5 class="font-semibold">Premium Meal</h5>
+                                        <p class="text-sm text-gray-600">+35% Hunger • Cost: 45 Points</p>
+                                    </div>
+                                </div>
+                            </button>
+                            <button onclick="feedPet('super')" class="bg-white border-2 border-gray-200 hover:border-primary rounded-xl p-4 text-left card-hover">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-3xl">🥗</span>
+                                    <div>
+                                        <h5 class="font-semibold">Superfood Bowl</h5>
+                                        <p class="text-sm text-gray-600">+60% Hunger • Cost: 80 Points</p>
+                                    </div>
+                                </div>
+                            </button>
+                            <button onclick="feedPet('treat')" class="bg-white border-2 border-gray-200 hover:border-primary rounded-xl p-4 text-left card-hover">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-3xl">🍪</span>
+                                    <div>
+                                        <h5 class="font-semibold">Special Treat</h5>
+                                        <p class="text-sm text-gray-600">+20% + Happiness • Cost: 30 Points</p>
+                                    </div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🎨 Customization Section -->
+    <section id="customize" class="py-20 px-4 bg-white">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-dark"><i class="fa fa-paint-brush mr-2"></i>Customize Your Buddy</h2>
+            <p class="mt-4 max-w-2xl mx-auto text-lg text-textMain/80">
+                Make it one-of-a-kind — change type, name, and accessories!
+            </p>
+
+            <div class="mt-12 bg-graySoft rounded-3xl shadow-lg p-8 max-w-4xl mx-auto">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="w-full md:w-1/3 bg-gradient-to-b from-primaryLight to-primary/10 rounded-2xl p-8 flex flex-col items-center shadow-inner">
+                        <span id="custom-pet" class="text-9xl transition-all duration-300 ease-in-out">🐶</span>
+                        <h4 id="pet-name" class="mt-6 text-xl font-bold text-dark">My Buddy</h4>
+                    </div>
+
+                    <div class="w-full md:w-2/3 text-left space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Name Your Buddy</label>
+                            <input type="text" id="name-input" placeholder="Enter name..." class="w-full border-2 border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50" oninput="updateName()">
+                        </div>
+
+                        <div>
+                            <h5 class="font-semibold mb-3">Base Type</h5>
+                            <div class="flex flex-wrap gap-3">
+                                <button class="btn-option px-4 py-2 rounded-lg active" onclick="changePet('dog')">🐶 Dog</button>
+                                <button class="btn-option px-4 py-2 rounded-lg" onclick="changePet('cat')">🐱 Cat</button>
+                                <button class="btn-option px-4 py-2 rounded-lg" onclick="changePet('rabbit')">🐰 Rabbit</button>
+                                <button class="btn-option px-4 py-2 rounded-lg" onclick="changePet('fox')">🦊 Fox</button>
+                                <button class="btn-option px-4 py-2 rounded-lg" onclick="changePet('bear')">🐻 Bear</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 class="font-semibold mb-3">Accessories</h5>
+                            <div class="flex flex-wrap gap-3">
+                                <button class="btn-option px-4 py-2 rounded-lg" onclick="toggleAccessory('bow')">🎀 Bow</button>
+                                <button class="btn-option px-4 py-2 rounded-lg" onclick="toggleAccessory('hat')">🧢 Hat</button>
+                                <button class="btn-option px-4 py-2 rounded-lg" onclick="toggleAccessory('glasses')">👓 Glasses</button>
+                                <button class="btn-option px-4 py-2 rounded-lg" onclick="toggleAccessory('collar')">🔘 Collar</button>
+                                <button class="btn-option px-4 py-2 rounded-lg" onclick="toggleAccessory('none')">❌ Remove All</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 🚶 Activity & Points Section -->
+    <section id="tracker" class="py-20 px-4 bg-gradient-to-br from-primaryLight to-primary/10">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-dark"><i class="fa fa-fire mr-2"></i>Earn Points</h2>
+            <p class="mt-4 max-w-2xl mx-auto text-lg text-textMain/80">
+                Log your activities to earn points and keep your buddy growing!
+            </p>
+
+            <div class="mt-12 max-w-2xl mx-auto bg-white rounded-3xl shadow-lg p-8">
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <button onclick="earnPoints(50, 'Walk')" class="bg-white border-2 border-gray-200 hover:border-primary rounded-xl p-5 text-left card-hover">
+                        <h5 class="text-lg font-semibold">🚶 30-min Walk</h5>
+                        <p class="text-sm text-gray-600">+50 Points</p>
+                    </button>
+                    <button onclick="earnPoints(80, 'Jog')" class="bg-white border-2 border-gray-200 hover:border-primary rounded-xl p-5 text-left card-hover">
+                        <h5 class="text-lg font-semibold">🏃 20-min Jog</h5>
+                        <p class="text-sm text-gray-600">+80 Points</p>
+                    </button>
+                    <button onclick="earnPoints(120, 'Workout')" class="bg-white border-2 border-gray-200 hover:border-primary rounded-xl p-5 text-left card-hover">
+                        <h5 class="text-lg font-semibold">💪 Full Workout</h5>
+                        <p class="text-sm text-gray-600">+120 Points</p>
+                    </button>
+                    <button onclick="earnPoints(30, 'Light Activity')" class="bg-white border-2 border-gray-200 hover:border-primary rounded-xl p-5 text-left card-hover">
+                        <h5 class="text-lg font-semibold">🧹 Light Activity</h5>
+                        <p class="text-sm text-gray-600">+30 Points</p>
+                    </button>
+                </div>
+                <p class="mt-6 text-sm text-gray-600">Total Points: <span id="points-display-2" class="font-bold text-primary">1450</span></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="py-20 px-4 bg-primaryDark text-white text-center">
+        <div class="container mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold">Ready to Start Your FitSim Journey?</h2>
+            <p class="mt-4 max-w-xl mx-auto text-lg opacity-95">
+                Make fitness fun, track your health, and build a bond with your buddy that grows stronger every day.
+            </p>
+            <div class="mt-10 flex flex-wrap justify-center gap-6">
+                <a href="#" class="bg-white text-primaryDark px-8 py-4 rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl transition">
+                    <span class="text-2xl"><i class="fa fa-apple"></i></span>
+                    <div class="text-left">
+                        <div class="text-xs">Available on</div>
+                        <div class="font-semibold">App Store</div>
+                    </div>
+                </a>
+                <a href="#" class="bg-white text-primaryDark px-8 py-4 rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl transition">
+                    <span class="text-2xl"><i class="fa fa-android"></i></span>
+                    <div class="text-left">
+                        <div class="text-xs">Available on</div>
+                        <div class="font-semibold">Google Play</div>
+                    </div>
+                </a>
+            </div>
+            <p class="mt-12 text-sm opacity-80">© 2026 FitSim. All rights reserved.</p>
+        </div>
+    </section>
+
+    <!-- Full JavaScript -->
+    <script>
+        let currentPet = '🐶';
+        let currentAccessory = '';
+        let hunger = 80;
+        let points = 1450;
+        let uploadedImage = null;
+
+        // Update all displays
+        function updateAllDisplays() {
+            const acc = currentAccessory ? getAccEmoji(currentAccessory) + ' ' : '';
+            const fullPet = acc + currentPet;
+            document.getElementById('main-pet').textContent = fullPet;
+            document.getElementById('feed-pet').textContent = fullPet;
+            document.getElementById('custom-pet').textContent = fullPet;
+
+            document.getElementById('hunger-text').textContent = Math.round(hunger) + '%';
+            document.getElementById('feed-hunger-text').textContent = Math.round(hunger) + '%';
+            const hungerPercent = Math.max(0, Math.min(100, hunger)) + '%';
+            document.getElementById('hunger-bar').style.width = hungerPercent;
+            document.getElementById('feed-hunger-bar').style.width = hungerPercent;
+
+            document.getElementById('points-display').textContent = points;
+            document.getElementById('points-display-2').textContent = points;
+
+            const msgEl = document.getElementById('feed-message');
+            if (hunger < 30) msgEl.textContent = 'Hungry! Feed me soon 🥺';
+            else if (hunger < 60) msgEl.textContent = 'A little hungry... 😊';
+            else msgEl.textContent = 'Full and happy! 😋';
+        }
+
+        // Feeder
+        function feedPet(type) {
+            const foods = {
+                basic: { cost: 20, gain: 15 },
+                premium: { cost: 45, gain: 35 },
+                super: { cost: 80, gain: 60 },
+                treat: { cost: 30, gain: 20 }
+            };
+            const food = foods[type];
+            if (points >= food.cost) {
+                points -= food.cost;
+                hunger = Math.min(100, hunger + food.gain);
+                updateAllDisplays();
+                document.getElementById('feed-pet').classList.add('feed-animate');
+                setTimeout(() => document.getElementById('feed-pet').classList.remove('feed-animate'), 600);
+            } else {
+                alert('❌ Not enough points! Do some activity first.');
+            }
+        }
+
+        // Activity / Earn Points
+        function earnPoints(amount, activity) {
+            points += amount;
+            updateAllDisplays();
+            alert(`✅ Great job! You earned ${amount} points from ${activity}.`);
+        }
+
+        // Customization
+        function updateName() {
+            const name = document.getElementById('name-input').value || 'My Buddy';
+            document.getElementById('pet-name').textContent = name;
+        }
+
+        function changePet(type) {
+            document.querySelectorAll('.btn-option').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            const pets = { dog: '🐶', cat: '🐱', rabbit: '🐰', fox: '🦊', bear: '🐻' };
+            currentPet = pets[type];
+            updateAllDisplays();
+        }
+
+        function toggleAccessory(acc) {
+            currentAccessory = acc === 'none' ? '' : acc;
+            updateAllDisplays();
+        }
+
+        function getAccEmoji(name) {
+            const map = { bow: '🎀', hat: '🧢', glasses: '👓', collar: '🔘' };
+            return map[name] || '';
+        }
+
+        // 📤 Image Upload Functions
+        function handleImageUpload() {
+            const file = document.getElementById('fileInput').files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImage = e.target.result;
+                    document.getElementById('uploadedImage').src = uploadedImage;
+                    document.getElementById('uploadedImage').classList.remove('hidden');
+                    document.getElementById('uploadPlaceholder').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function applyAsBackground() {
+            if (!uploadedImage) {
+                alert('⚠️ Please upload an image first!');
+                return;
+            }
+            const previewBox = document.querySelector('#main-pet').parentNode;
+            previewBox.style.backgroundImage = `url(${uploadedImage})`;
+            previewBox.style.backgroundSize = 'cover';
+            previewBox.style.backgroundPosition = 'center';
+            previewBox.style.boxShadow = 'inset 0 0 0 2000px rgba(255,255,255,0.75)';
+            alert('✅ Image set as background!');
+        }
+
+        function clearImage() {
+            uploadedImage = null;
+            document.getElementById('uploadedImage').src = '';
+            document.getElementById('uploadedImage').classList.add('hidden');
+            document.getElementById('uploadPlaceholder').classList.remove('hidden');
+            const previewBox = document.querySelector('#main-pet').parentNode;
+            previewBox.style.backgroundImage = '';
+            previewBox.style.boxShadow = '';
+            previewBox.style.background = 'linear-gradient(to bottom, #E5FFCC, rgba(88, 204, 2, 0.1))';
+        }
+
+        // Simulate hunger decreasing over time
+        setInterval(() => {
+            if (hunger > 0) {
+                hunger = Math.max(0, hunger - 0.2);
+                updateAllDisplays();
+            }
+        }, 3000);
+
+        // Initialize
+        updateAllDisplays();
+    </script>
+
+</body>
+</html>
